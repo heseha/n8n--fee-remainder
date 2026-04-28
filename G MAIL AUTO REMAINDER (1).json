@@ -1,0 +1,148 @@
+{
+  "name": "G MAIL AUTO REMAINDER",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 22,
+              "triggerAtMinute": 30
+            },
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 30
+            },
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ff03b22c-bfa8-40f3-a2f0-c79303389be4",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1w587QbQcO8xK-5NjWfDx7HBVJsyYc2vQBeZDvAs_Kic",
+          "mode": "list",
+          "cachedResultName": "HESEHA SHEET",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1w587QbQcO8xK-5NjWfDx7HBVJsyYc2vQBeZDvAs_Kic/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1w587QbQcO8xK-5NjWfDx7HBVJsyYc2vQBeZDvAs_Kic/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ed75a590-565b-4385-ba8d-e8a7202c07e7",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HZKNrdDn0M4juBXC",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfor (const item of items) {\n  console.log(item.json[\"Due Date\"]);\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "c648d61c-a4e2-4c7a-8148-58e0f3ef6e6c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['E MAIL'] }}",
+        "subject": "=PAYMENT REMAINDER",
+        "emailType": "text",
+        "message": "={{ $json.NAME }} Hi ,\n\nThis is a reminder that your fee is due on {{ $json['DUE DATE'] }}. Please make the payment at your earliest convenience.\n\nRegards,\nAccounts Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "4d8a4729-6318-4776-8bae-dea633a9b9bc",
+      "name": "Send a message",
+      "webhookId": "a430e59b-f669-4987-b359-436ea2bbed07",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Hl3494RydfcSpSsr",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "61ee8c7e-dcc8-4f39-9cf7-623da79e0f3c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c24c08a9ed67a1cd61b413217a2e07068630e422fb5581679701c8ff37169ab3"
+  },
+  "id": "A2NQ9gvjWS9iRaUV",
+  "tags": []
+}
